@@ -308,6 +308,15 @@ func main() {
 ### Built-in Middlewares
 - **[MultiCookiJar](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/multi_cookiejar.go)** 	- used for maintaining different cookie sessions while scraping.
 - **[DupeFilter](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/dupefilter.go)** 	- filters duplicate requests
+- **[Retry](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/retry.go)** - retry request with exponential back-off upon failure or with http status codes **500, 502, 503, 504, 522, 524, 408, 429**
+
+Option        |Description                                                                              |Default                               
+--------------|-----------------------------------------------------------------------------------------|--------------------------------------
+WithMaxRetries|Additional retries after failure.                                                        |3                                     
+WithHttpCodes |Http code to trigger retry.                                                              |500, 502, 503, 504, 522, 524, 408, 429
+WithBaseDelay |Exponential Backoff multiplier.                                                          |1 second                              
+WithCb        |Callback executed after every retry. If callback returns false, further retry is skipped.|nil                                                       
+
 
 ### Use Middlewares
 We can add middlewares using **gos.MiddlewareManager.Add()**.
@@ -319,6 +328,7 @@ func main () {
     gos.MiddlewareManager.Add(
 	middlewares.DupeFilter,
 	middlewares.MultiCookieJar,
+        middlewares.Retry() // you can pass in retry options table
     )
     ....
 }
