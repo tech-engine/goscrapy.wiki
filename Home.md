@@ -306,7 +306,7 @@ func main() {
 **GoScrapy** also support inbuilt and custom middlewares for manipulation outgoing request.
 
 ### Built-in Middlewares
-- **[MultiCookiJar](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/multi_cookiejar.go)** 	- used for maintaining different cookie sessions while scraping.
+- **[MultiCookieJar](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/multi_cookiejar.go)** 	- used for maintaining different cookie sessions while scraping.
 - **[DupeFilter](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/dupefilter.go)** 	- filters duplicate requests
 - **[Retry](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/retry.go)** - retry request with exponential back-off upon failure or with http status codes **500, 502, 503, 504, 522, 524, 408, 429**
 
