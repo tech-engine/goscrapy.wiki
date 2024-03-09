@@ -277,9 +277,6 @@ func main () {
 }
 ```
 
-## Settings
-
-
 ## Pipelines 
 Pipelines help in **managing**, **transforming**, and **fine-tuning** the scraped data.
 
