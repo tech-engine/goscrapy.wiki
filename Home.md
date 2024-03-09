@@ -165,6 +165,45 @@ func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
 }
 ```
 
+## Settings
+In addition to all the files discussed, we also have **settings.go** where we can import all middlewares and pipelines we want to use in our project.
+
+**[settings.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/settings.go)**
+```go
+...
+// Middlewares here
+var MIDDLEWARES = []middlewaremanager.Middleware{
+	middlewares.Retry(),
+	middlewares.MultiCookieJar,
+	middlewares.DupeFilter,
+}
+
+var export2CSV = pipelines.Export2CSV[*Record](pipelines.Export2CSVOpts{
+	Filename: "itstimeitsnowornever.csv",
+})
+
+// Pipelines here
+var PIPELINES = []pm.IPipeline[*Record]{
+	export2CSV,
+	// export2Json,
+}
+...
+```
+in **[main.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/main.go)** we can use like below
+
+```go
+...
+    gos := gos.New[*scrapejsp.Record]()
+
+    // use middlewares
+    gos.MiddlewareManager.Add(scrapejsp.MIDDLEWARES...)
+
+    // use pipelines
+    gos.PipelineManager.Add(scrapejsp.PIPELINES...)
+...
+```
+
+
 ## Examples
 * [scrapejsp](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp)
 
@@ -238,6 +277,9 @@ func main () {
 }
 ```
 
+## Settings
+
+
 ## Pipelines 
 Pipelines help in **managing**, **transforming**, and **fine-tuning** the scraped data.
 
@@ -256,13 +298,15 @@ We can add pipelines using **coreSpider.PipelineManager.Add()**.
 func main() {
     ....
     // use export 2 csv pipeline
-    export2Csv := pipelines.Export2CSV[*testspider.Record]()
-    export2Csv.WithFilename("itstimeitsnowornever.csv")
+    export2Csv := pipelines.Export2CSV[*scrapejsp.Record](pipelines.Export2CSVOpts{
+	Filename: "itstimeitsnowornever.csv",
+    })
 
     // use export 2 json pipeline
-    export2Json := pipelines.Export2JSON[*testspider.Record]()
-    export2Json.WithImmediate() // immediately flushes buffer upon processing each record
-    export2Json.WithFilename("itstimeitsnowornever.json")
+    export2Json := pipelines.Export2JSON[*scrapejsp.Record](pipelines.Export2JSONOpts{
+	Filename:  "itstimeitsnowornever.json",
+	Immediate: true,
+    })
 
     // we can use piplines
     gos.PipelineManager.Add(
@@ -281,14 +325,6 @@ A **Group** allows us to **execute multiple pipelines concurrently. All pipeline
 ```go
 func main() {
     ....
-    // use export 2 csv pipeline
-    export2Csv := pipelines.Export2CSV[*testspider.Record]()
-    export2Csv.WithFilename("itstimeitsnowornever.csv")
-
-    // use export 2 json pipeline
-    export2Json := pipelines.Export2JSON[*testspider.Record]()
-    export2Json.WithImmediate() // immediately flushes buffer upon processing each record
-    export2Json.WithFilename("itstimeitsnowornever.json")
 
     // create a group
     pipelineGroup := pipelinemanager.NewGroup[*Record]()
