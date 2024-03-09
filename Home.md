@@ -312,10 +312,10 @@ func main() {
 
 Option        |Description                                                                              |Default                               
 --------------|-----------------------------------------------------------------------------------------|--------------------------------------
-WithMaxRetries|Additional retries after failure.                                                        |3                                     
-WithHttpCodes |Http code to trigger retry.                                                              |500, 502, 503, 504, 522, 524, 408, 429
-WithBaseDelay |Exponential Backoff multiplier.                                                          |1 second                              
-WithCb        |Callback executed after every retry. If callback returns false, further retry is skipped.|nil                                                       
+MaxRetries    |Additional retries after failure.                                                        |3                                     
+Codes         |Http code to trigger retry.                                                              |500, 502, 503, 504, 522, 524, 408, 429
+BaseDelay     |Exponential Backoff multiplier.                                                          |1 second                              
+Cb            |Callback executed after every retry. If callback returns false, further retry is skipped.|nil                                                       
 
 
 ### Use Middlewares
