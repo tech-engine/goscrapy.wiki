@@ -107,39 +107,60 @@ func (r *Record) Job() core.IJob {
 Encapsulates the main logic of a goscrapy spider. We embed **gos.ICoreSpider** to make our spider work.
 
 **[spider.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/spider.go)**
+
 ```go
 type Spider struct {
-    gos.ICoreSpider[*Record]
+  gos.ICoreSpider[*Record]
 }
 
-func NewSpider(core gos.ICoreSpider[*Record]) *Spider {
-    return &Spider{
-        core,
-    }
+func New(ctx context.Context) (*Spider, <-chan error) {
+
+  // use proxies
+  // proxies := core.WithProxies("proxy_url1", "proxy_url2", ...)
+  // core := gos.New[*Record]().WithClient(
+  // 	gos.DefaultClient(proxies),
+  // )
+
+  core := gos.New[*Record]()
+
+  // Add middlewares
+  core.MiddlewareManager.Add(MIDDLEWARES...)
+  // Add pipelines
+  core.PipelineManager.Add(PIPELINES...)
+
+  errCh := make(chan error)
+
+  go func() {
+ 	errCh <- core.Start(ctx)
+  }()
+
+  return &Spider{
+	core,
+  }, errCh
 }
 
 // This is the entrypoint to the spider
 func (s *Spider) StartRequest(ctx context.Context, job *Job) {
-    // for each request we must call NewRequest() and never reuse it
-    req := s.NewRequest()
+  // for each request we must call NewRequest() and never reuse it
+  req := s.NewRequest()
 
-    var headers http.Header
+  var headers http.Header
 
-    /* GET is the request method, method chaining possible
-    req.Url("<URL_HERE>").
-    Meta("MY_KEY1", "MY_VALUE").
-    Meta("MY_KEY2", true).
-    Header(headers)
-    */
+  /* GET is the request method, method chaining possible
+  req.Url("<URL_HERE>").
+  Meta("MY_KEY1", "MY_VALUE").
+  Meta("MY_KEY2", true).
+  Header(headers)
+  */
     
-    /* POST
-    req.Url(<URL_HERE>)
-    req.Method("POST")
-    req.Body(<BODY_HERE>)
-    */
+  /* POST
+  req.Url(<URL_HERE>)
+  req.Method("POST")
+  req.Body(<BODY_HERE>)
+  */
     
-    // call the next parse method
-    s.Request(req, s.parse)
+  // call the next parse method
+  s.Request(req, s.parse)
 }
 
 // can be called when spider exits
@@ -147,21 +168,21 @@ func (s *Spider) Close(ctx context.Context) {
 }
 
 func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
-    // response.Body()
-    // response.StatusCode()
-    // response.Header()
-    // response.Bytes()
-    // response.Meta("MY_KEY1")
+  // response.Body()
+  // response.StatusCode()
+  // response.Header()
+  // response.Bytes()
+  // response.Meta("MY_KEY1")
 	
-    // yielding output pushes output to be processed by pipelines, also check output.go for the fields
-    var data Record
+  // yielding output pushes output to be processed by pipelines, also check output.go for the fields
+  var data Record
 
-    err := json.Unmarshal(resp.Bytes(), &data)
-    if err != nil {
-	log.Panicln(err)
-    }
+  err := json.Unmarshal(resp.Bytes(), &data)
+  if err != nil {
+    log.Panicln(err)
+  }
 
-    // s.Yield(&data)
+  // s.Yield(&data)
 }
 ```
 
@@ -169,6 +190,7 @@ func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
 In addition to all the files discussed, we also have **settings.go** where we can import all middlewares and pipelines we want to use in our project.
 
 **[settings.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/settings.go)**
+
 ```go
 ...
 // Middlewares here
@@ -189,66 +211,45 @@ var PIPELINES = []pm.IPipeline[*Record]{
 }
 ...
 ```
-in **[main.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/main.go)** we can use like below
-
-```go
-...
-    gos := gos.New[*scrapejsp.Record]()
-
-    // use middlewares
-    gos.MiddlewareManager.Add(scrapejsp.MIDDLEWARES...)
-
-    // use pipelines
-    gos.PipelineManager.Add(scrapejsp.PIPELINES...)
-...
-```
-
 
 ## Examples
-* [scrapejsp](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp)
+* [scrapejsp](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp_method2)
 
 More examples coming...
 
 ## Usage
 
-**[main.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/main.go)**.
+**[main.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp_method2/main.go)**.
 
 ```go
 func main() {
-    ctx, cancel := context.WithCancel(context.Background())
+  ctx, cancel := context.WithCancel(context.Background())
 
-    var wg sync.WaitGroup
-    wg.Add(1)
+  var wg sync.WaitGroup
+  wg.Add(1)
 
-    // create a new gos(goscrapy) - uses the default in built http client
-    gos := gos.New[*scrapejsp.Record]()
-
-    // need to start it a separate go routine
-    go func() {
+  spider, errCh := test1.New(ctx)
+  go func() {
 	defer wg.Done()
 
-        // blocking
-	err := gos.Start(ctx)
+	err := <-errCh
 
 	if err != nil && errors.Is(err, context.Canceled) {
-	    return
+		return
 	}
 
 	fmt.Printf("failed: %q", err)
-    }()
+  }()
 
-    // bind our spider with goscrapy
-    spider := scrapejsp.NewSpider(gos)
+  // start the scraper with a job, currently nil is passed but you can pass your job here
+  spider.StartRequest(ctx, nil)
 
-    // start the scraper with a job, currently nil is passed but you can pass your job here
-    spider.StartRequest(ctx, nil)
-
-    OnTerminate(func() {
+  OnTerminate(func() {
 	fmt.Println("exit signal received: shutting down gracefully")
 	cancel()
-        // spider.Close(ctx) we can call our spider's Close function here
 	wg.Wait()
-    })
+  })
+
 }
 ```
 
@@ -263,17 +264,18 @@ WithMaxIdleConnsPerHost|Same as WithMaxIdleConns but per host.                  
 WithMaxConnsPerHost    |Limits the total no. of conns. per host. 0 mean unlimited.                          |100                                         
 WithProxyFn            |Accepts a custom proxy function for transport.                                      |Round robin                                 
 
+[**spider.go**]
 ```go
-func main () {
+func New(ctx context.Context) (*Spider, <-chan error) {
     // default client options
     // proxies := gos.WithProxies("proxy_url1", "proxy_url2", ...)
      
-    // gos := gos.New[*scrapejsp.Record]().WithClient(
+    // core := gos.New[*Record]().WithClient(
     // 	  gos.DefaultClient(proxies),
     // )
 
     // we can also provide in our custom client
-    // gos := gos.New[*scrapejsp.Record]().WithClient(myCustomHTTPClient)
+    // core := gos.New[*Record]().WithClient(myCustomHTTPClient)
 }
 ```
 
@@ -291,27 +293,18 @@ Pipelines help in **managing**, **transforming**, and **fine-tuning** the scrape
 ### Use Pipelines
 We can add pipelines using **coreSpider.PipelineManager.Add()**.
 
+[**settings.go**]
 ```go
-func main() {
-    ....
-    // use export 2 csv pipeline
-    export2Csv := pipelines.Export2CSV[*scrapejsp.Record](pipelines.Export2CSVOpts{
+// use export 2 csv pipeline
+export2Csv := pipelines.Export2CSV[*scrapejsp.Record](pipelines.Export2CSVOpts{
 	Filename: "itstimeitsnowornever.csv",
-    })
+})
 
-    // use export 2 json pipeline
-    export2Json := pipelines.Export2JSON[*scrapejsp.Record](pipelines.Export2JSONOpts{
+// use export 2 json pipeline
+export2Json := pipelines.Export2JSON[*scrapejsp.Record](pipelines.Export2JSONOpts{
 	Filename:  "itstimeitsnowornever.json",
 	Immediate: true,
-    })
-
-    // we can use piplines
-    gos.PipelineManager.Add(
-        export2Csv,
-        export2Json,
-    )
-    ....
-}
+})
 ```
 
 ### Pipeline Group
@@ -319,19 +312,23 @@ A **Group** allows us to **execute multiple pipelines concurrently. All pipeline
 
 **Pipelines in a group shouldn't be used for data transformation** but for independent tasks like data exporting to a database etc.
 
+[**settings.go**]
 ```go
-func main() {
-    ....
+func myCustomPipelineGroup() *pm.Group[*Record] {
+  // create a group
+  pipelineGroup := pm.NewGroup[*Record]()
 
-    // create a group
-    pipelineGroup := pipelinemanager.NewGroup[*Record]()
+  pipelineGroup.Add(export2CSV)
+  // pipelineGroup.Add(export2Json)
+  return pipelineGroup
+}
 
-    // add pipelines to group
-    pipelineGroup.Add(export2Csv, export2Json)
-
-    // use group as if it were a single pipeline
-    gos.PipelineManager.Add(pipelineGroup)
-    ....
+// Pipelines here
+// Executed in the order they appear.
+var PIPELINES = []pm.IPipeline[*Record]{
+  export2CSV,
+  // export2Json,
+  // myCustomPipelineGroup(), // use group as if it were a single pipeline
 }
 ```
 
@@ -354,16 +351,12 @@ Cb            |Callback executed after every retry. If callback returns false, f
 ### Use Middlewares
 We can add middlewares using **gos.MiddlewareManager.Add()**.
 
+[**settings.go**]
 ```go
-func main () {
-    ....
-    // goScrapy instance
-    gos.MiddlewareManager.Add(
-	middlewares.DupeFilter,
+var MIDDLEWARES = []middlewaremanager.Middleware{
+	middlewares.Retry(),
 	middlewares.MultiCookieJar,
-        middlewares.Retry() // you can pass in retry options table
-    )
-    ....
+	middlewares.DupeFilter,
 }
 ```
 
