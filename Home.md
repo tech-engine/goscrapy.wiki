@@ -213,7 +213,9 @@ var PIPELINES = []pm.IPipeline[*Record]{
 ```
 
 ## Examples
-* [scrapejsp](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp_method2)
+* [scrapejsp](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp_method2) - api scraping
+* [scrapejsp_method2](https://github.com/tech-engine/goscrapy/tree/main/_examples/scrapejsp_method2) [This new method is recommended] - api scraping
+* [books.toscrape.com](https://github.com/tech-engine/goscrapy/tree/main/_examples/books.toscrape.com) - html scraping
 
 More examples coming...
 
@@ -382,5 +384,40 @@ func MultiCookieJar(next http.RoundTripper) http.RoundTripper {
 }
 ```
 
-## Contact
+## Selectors
+**GoScrapy** supports **CSS** and **XPATH** selectors.
+
+[**spider.go**]
+```go
+func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
+
+        // CSS selector - select all products a tags and extract the href attribute value
+        var productUrls []string
+        productUrls = resp.Css("article.product_pod h3 a").Attr("href")
+
+        // select all the text node values
+        var productNames []string
+        productNames = resp.Css("article.product_pod h3 a").Text()
+
+        // Selector chaining is possible too
+        productUrls = resp.Css("article.product_pod").Css("h3 a").Attr("href")
+
+        // Xpath selector
+        productUrls = resp.Xpath("//article[contains(@class, 'product_pod')]//h3//a").Attr("href")
+
+        // chaining xpath and css also possible
+        productUrls = resp.Xpath("//article[contains(@class, 'product_pod')]").Css("h3 a").Attr("href")
+
+
+        // Get all matching nodes
+        var productUrlNodes []*html.Node
+        productUrlNodes = resp.Css("article.product_pod h3 a").GetAll()
+
+        // Get the first matching node
+        var firstProductUrlNode *html.Node
+        firstProductUrlNode = resp.Css("article.product_pod h3 a").Get()
+}
+```
+
+## Get in touch
 [Discord](https://discord.gg/FPvxETjYPH)
