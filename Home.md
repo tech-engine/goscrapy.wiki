@@ -1,7 +1,7 @@
 # GoScrapy: Wiki
 
 <p align="center">
-  <img width="800" src="https://github.com/tech-engine/goscrapy/blob/main/logo.webp">
+  <img width="800" src="https://github.com/tech-engine/goscrapy/blob/main/assets/logo.webp">
 </p>
 
 ## Goscrapy cli.
