@@ -4,6 +4,9 @@
   <img width="800" src="https://github.com/tech-engine/goscrapy/blob/main/assets/logo.webp">
 </p>
 
+## Prerequisites.
+Goscrapy requires **Go version 1.22** or higher to run.
+
 ## Goscrapy cli.
 Goscrapy provides the **goscrapy cli** tool to help you **scaffold a goscrapy project**.
 
