@@ -223,8 +223,8 @@ const MIDDLEWARE_HTTP_RETRY_BASE_DELAY = ""
 // Default: 1000000
 const SCHEDULER_REQ_RES_POOL_SIZE = ""
 
-// Default: 3
-const SCHEDULER_NUM_WORKERS_MULTIPLIER = ""
+// Default: num. of CPU * 3
+const SCHEDULER_CONCURRENCY = ""
 
 // Default: 1000000
 const SCHEDULER_WORK_QUEUE_SIZE = ""
