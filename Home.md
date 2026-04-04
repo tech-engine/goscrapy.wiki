@@ -391,6 +391,7 @@ var PIPELINES = []pm.IPipeline[*Record]{
 - **[MultiCookieJar](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/multi_cookiejar.go)** 	- used for maintaining different cookie sessions while scraping.
 - **[DupeFilter](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/dupefilter.go)** 	- filters duplicate requests
 - **[Retry](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/middlewares/retry.go)** - retry request with exponential back-off upon failure or with http status codes **500, 502, 503, 504, 522, 524, 408, 429**
+- **[AzureTLS]()** 	- integrated [AzureTLS](https://github.com/Noooste/azuretls-client) as a middleware for fingerprint spoofing.
 
 Option        |Description                                                                              |Default                               
 --------------|-----------------------------------------------------------------------------------------|--------------------------------------
