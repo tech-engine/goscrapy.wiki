@@ -145,7 +145,7 @@ func New(ctx context.Context) (*Spider, <-chan error) {
 // This is the entrypoint to the spider
 func (s *Spider) StartRequest(ctx context.Context, job *Job) {
   // for each request we must call NewRequest() and never reuse it
-  req := s.NewRequest()
+  req := s.NewRequest(ctx)
 
   var headers http.Header
 
@@ -200,13 +200,13 @@ In addition to all the files discussed, we also have **settings.go** where we ca
 // Default: 10000
 const MIDDLEWARE_HTTP_TIMEOUT_MS = ""
 
-// Default: 100
+// Default: 1000
 const MIDDLEWARE_HTTP_MAX_IDLE_CONN = ""
 
-// Default: 100
+// Default: 1000
 const MIDDLEWARE_HTTP_MAX_CONN_PER_HOST = ""
 
-// Default: 100
+// Default: 1000
 const MIDDLEWARE_HTTP_MAX_IDLE_CONN_PER_HOST = ""
 
 // Inbuilt Retry middleware settings
@@ -220,13 +220,13 @@ const MIDDLEWARE_HTTP_RETRY_CODES = ""
 // Default: 1s
 const MIDDLEWARE_HTTP_RETRY_BASE_DELAY = ""
 
-// Default: 1000000
+// Default: 50000
 const SCHEDULER_REQ_RES_POOL_SIZE = ""
 
-// Default: num. of CPU * 3
+// Default: num. of CPU * 30
 const SCHEDULER_CONCURRENCY = ""
 
-// Default: 1000000
+// Default: 50000
 const SCHEDULER_WORK_QUEUE_SIZE = ""
 
 // Pipeline Manager settings
@@ -237,10 +237,10 @@ const PIPELINEMANAGER_ITEMPOOL_SIZE = ""
 // Default: 24
 const PIPELINEMANAGER_ITEM_SIZE = ""
 
-// Default: 0
+// Default: 5000
 const PIPELINEMANAGER_OUTPUT_QUEUE_BUF_SIZE = ""
 
-// Default: 1000
+// Default: 150
 const PIPELINEMANAGER_MAX_PROCESS_ITEM_CONCURRENCY = ""
 
 // Middlewares here
