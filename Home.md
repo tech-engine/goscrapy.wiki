@@ -46,7 +46,7 @@ goscrapy pipeline export_2_DB
 - **[Spider](#spider):** Contains the main logic of your scraper.
 
 
-### Job
+### Job(auto generated)
 Job **represents an input** to goscrapy spider and must implement **core.IJob** interface.
 
 ```go
@@ -67,7 +67,7 @@ func (j *Job) Id() string {
 }
 ```
 
-### Record
+### Record(auto generated)
 A Record **represents an output** produced by a spider(via yield) and must implement **core.IOutput**.
 
 ```go
@@ -106,42 +106,12 @@ func (r *Record) Job() core.IJob {
 }
 ```
 
-### Spider
+### Spider(auto generated)
 Encapsulates the main logic of a goscrapy spider. We embed **gos.ICoreSpider** to make our spider work.
 
 **[spider.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/spider.go)**
 
 ```go
-type Spider struct {
-  gos.ICoreSpider[*Record]
-}
-
-func New(ctx context.Context) (*Spider, <-chan error) {
-
-  // use proxies
-  // proxies := core.WithProxies("proxy_url1", "proxy_url2", ...)
-  // core := gos.New[*Record]().WithClient(
-  // 	gos.DefaultClient(proxies),
-  // )
-
-  core := gos.New[*Record]()
-
-  // Add middlewares
-  core.MiddlewareManager.Add(MIDDLEWARES...)
-  // Add pipelines
-  core.PipelineManager.Add(PIPELINES...)
-
-  errCh := make(chan error)
-
-  go func() {
- 	errCh <- core.Start(ctx)
-  }()
-
-  return &Spider{
-	core,
-  }, errCh
-}
-
 // This is the entrypoint to the spider
 func (s *Spider) StartRequest(ctx context.Context, job *Job) {
   // for each request we must call NewRequest() and never reuse it
@@ -166,10 +136,6 @@ func (s *Spider) StartRequest(ctx context.Context, job *Job) {
   s.Request(req, s.parse)
 }
 
-// can be called when spider exits
-func (s *Spider) Close(ctx context.Context) {
-}
-
 func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
   // response.Body()
   // response.StatusCode()
@@ -187,9 +153,13 @@ func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
 
   // s.Yield(&data)
 }
+
+// can be called when spider exits
+func (s *Spider) Close(ctx context.Context) {
+}
 ```
 
-## Settings
+## Settings(auto generated)
 In addition to all the files discussed, we also have **settings.go** where we can import all middlewares and pipelines we want to use in our project.
 
 **[settings.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/settings.go)**
@@ -260,6 +230,44 @@ var PIPELINES = []pm.IPipeline[*Record]{
 	// export2Json,
 }
 ...
+```
+
+## Base(auto generated)
+
+Mainly used for setup.
+
+**[base.go](https://github.com/tech-engine/goscrapy/blob/main/_examples/scrapejsp/scrapejsp/base.go)**
+```go
+package scrapejsp
+
+import (
+	"context"
+
+	"github.com/tech-engine/goscrapy/cmd/gos"
+)
+
+type Spider struct {
+	gos.ICoreSpider[*Record]
+}
+
+func New(ctx context.Context) (*Spider, <-chan error) {
+
+	core := gos.New[*Record]().Setup(MIDDLEWARES, PIPELINES)
+
+	errCh := make(chan error)
+
+	spider := &Spider{
+		core,
+	}
+
+	go func() {
+		errCh <- core.Start(ctx)
+		spider.Close(ctx)
+	}()
+
+	return spider, errCh
+}
+
 ```
 
 ## Examples
