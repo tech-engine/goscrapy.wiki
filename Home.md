@@ -21,6 +21,8 @@ go install github.com/tech-engine/goscrapy@latest
 * **Verify installation**
 
 ```sh
+gos -v
+# or
 goscrapy -v
 ```
 
@@ -28,13 +30,15 @@ goscrapy -v
 * **Create a project**
 
 ```sh
-goscrapy startproject scrapejsp
+gos startproject scrapejsp
 ```
+
+This will automatically initialize a new Go module and generate all necessary files. You will also be prompted to resolve dependencies (`go mod tidy`) instantly.
 
 * **Create a custom pipeline**
 
 ```sh
-goscrapy pipeline export_2_DB
+gos pipeline export_2_DB
 ```
 
 ## Base Concepts
@@ -250,22 +254,20 @@ type Spider struct {
 	gos.ICoreSpider[*Record]
 }
 
-func New(ctx context.Context) (*Spider, <-chan error) {
+func New(ctx context.Context) *Spider {
 
 	core := gos.New[*Record]().Setup(MIDDLEWARES, PIPELINES)
-
-	errCh := make(chan error)
 
 	spider := &Spider{
 		core,
 	}
 
 	go func() {
-		errCh <- core.Start(ctx)
+		_ = core.Start(ctx)
 		spider.Close(ctx)
 	}()
 
-	return spider, errCh
+	return spider
 }
 
 ```
@@ -283,37 +285,28 @@ More examples coming...
 
 ```go
 func main() {
-  ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
 
-  var wg sync.WaitGroup
-  wg.Add(1)
+	// start spider
+	spider := books_to_scrape.New(ctx)
 
-  spider, errCh := test1.New(ctx)
-  go func() {
-	defer wg.Done()
+	// start the scraper with a job, currently nil is passed but you can pass your job here
+	spider.StartRequest(ctx, nil)
 
-	err := <-errCh
+	fmt.Println("🕷️  GoScrapy spider is running. Press Ctrl+C to stop.")
 
-	if err != nil && errors.Is(err, context.Canceled) {
-		return
+	// wait for completion
+	if err := spider.Wait(true); err != nil && !errors.Is(err, context.Canceled) {
+		fmt.Fprintf(os.Stderr, "❌ Engine finished with error: %v\n", err)
+		os.Exit(1)
 	}
 
-	fmt.Printf("failed: %q", err)
-  }()
-
-  // start the scraper with a job, currently nil is passed but you can pass your job here
-  spider.StartRequest(ctx, nil)
-
-  OnTerminate(func() {
-	fmt.Println("exit signal received: shutting down gracefully")
-	cancel()
-	wg.Wait()
-  })
-
+	fmt.Println("✨ Engine finished successfully.")
 }
 ```
 
-## Customize the [Default](https://github.com/tech-engine/goscrapy/blob/main/cmd/gos/client.go#L135) client.
+## Customize the [Default](https://github.com/tech-engine/goscrapy/blob/main/pkg/gos/client.go#L135) client.
 
 Option                 |Description                                                                         |Default                                     
 -----------------------|------------------------------------------------------------------------------------|--------------------------------------------
@@ -426,7 +419,7 @@ var MIDDLEWARES = []middlewaremanager.Middleware{
 **GoScrapy** supports custom pipelines. To create one, you can use **goscrapy cli**.
 
 ```sh
-abc\go\go-test-scrapy>scrapejsp> goscrapy pipeline export_2_DB
+abc\go\go-test-scrapy>scrapejsp> gos pipeline export_2_DB
 
 ✔️  pipelines\export_2_DB.go
 
