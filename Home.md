@@ -119,7 +119,7 @@ Encapsulates the main logic of a goscrapy spider. We embed **gos.ICoreSpider** t
 // This is the entrypoint to the spider
 func (s *Spider) StartRequest(ctx context.Context, job *Job) {
   // for each request we must call NewRequest() and never reuse it
-  req := s.NewRequest(ctx)
+  req := s.Request(ctx)
 
   var headers http.Header
 
@@ -137,7 +137,7 @@ func (s *Spider) StartRequest(ctx context.Context, job *Job) {
   */
     
   // call the next parse method
-  s.Request(req, s.parse)
+  s.Parse(req, s.parse)
 }
 
 func (s *Spider) parse(ctx context.Context, resp core.IResponseReader) {
