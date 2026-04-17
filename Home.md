@@ -224,7 +224,7 @@ var MIDDLEWARES = []middlewaremanager.Middleware{
 	middlewares.DupeFilter,
 }
 
-var export2CSV = pipelines.Export2CSV[*Record](pipelines.Export2CSVOpts{
+var export2CSV = csv.New[*Record](csv.Options{
 	Filename: "itstimeitsnowornever.csv",
 })
 
@@ -341,11 +341,11 @@ Pipelines help in **managing**, **transforming**, and **fine-tuning** the scrape
 
 ### Built-in Pipelines
 
-- **[Export2CSV](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/export_to_csv.go)**
-- **[Export2JSON](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/export_to_json.go)**
-- **[Export2GSHEET](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/export_to_gsheet.go)**
-- **[Export2MONGODB](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/export_to_mongodb.go)**
-- **[Export2FIREBASE](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/export_to_firebase.go)**
+- **[Export2CSV](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/csv/export_to_csv.go)**
+- **[Export2JSON](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/json/export_to_json.go)**
+- **[Export2GSHEET](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/gsheet/export_to_gsheet.go)**
+- **[Export2MONGODB](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/mongodb/export_to_mongodb.go)**
+- **[Export2FIREBASE](https://github.com/tech-engine/goscrapy/blob/main/pkg/builtin/pipelines/firebase/export_to_firebase.go)**
 
 ### Use Pipelines
 We can add pipelines using **coreSpider.PipelineManager.Add()**.
@@ -353,12 +353,12 @@ We can add pipelines using **coreSpider.PipelineManager.Add()**.
 [**settings.go**]
 ```go
 // use export 2 csv pipeline
-export2Csv := pipelines.Export2CSV[*scrapejsp.Record](pipelines.Export2CSVOpts{
+export2Csv := csv.New[*scrapejsp.Record](csv.Options{
 	Filename: "itstimeitsnowornever.csv",
 })
 
 // use export 2 json pipeline
-export2Json := pipelines.Export2JSON[*scrapejsp.Record](pipelines.Export2JSONOpts{
+export2Json := json.New[*scrapejsp.Record](json.Options{
 	Filename:  "itstimeitsnowornever.json",
 	Immediate: true,
 })
