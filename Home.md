@@ -256,7 +256,9 @@ type Spider struct {
 
 func New(ctx context.Context) *Spider {
 
-	core := gos.New[*Record]().Setup(MIDDLEWARES, PIPELINES)
+	core := gos.New[*Record]().
+                WithMiddlewares(MIDDLEWARES...).
+		WithPipelines(PIPELINES...)
 
 	spider := &Spider{
 		core,
